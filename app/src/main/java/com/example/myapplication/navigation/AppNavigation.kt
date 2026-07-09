@@ -15,20 +15,20 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = HomeRoute
+        startDestination = HomeScreenRoute
     ) {
-        composable<HomeRoute> {
+        composable<HomeScreenRoute> {
             HomeScreen(
                 onOpenNoParam = {
-                    navController.navigate(NoParamRoute)
+                    navController.navigate(SimpleScreenRoute)
                 },
                 onOpenWithParam = {
-                    navController.navigate(WithParamRoute(name = "Amin"))
+                    navController.navigate(GreetingScreenRoute(name = "Amin"))
                 }
             )
         }
 
-        composable<NoParamRoute> {
+        composable<SimpleScreenRoute> {
             NoParamScreen(
                 onBack = {
                     navController.popBackStack()
@@ -36,8 +36,8 @@ fun AppNavigation() {
             )
         }
 
-        composable<WithParamRoute> { backStackEntry ->
-            val route = backStackEntry.toRoute<WithParamRoute>()
+        composable<GreetingScreenRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<GreetingScreenRoute>()
 
             WithParamScreen(
                 name = route.name,

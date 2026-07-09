@@ -36,3 +36,28 @@ Git history is not available in this checkout, so use clear, imperative commit s
 ## Security & Configuration Tips
 
 Do not commit secrets, signing keys, or machine-specific SDK paths. Keep local-only configuration in `local.properties`, which should remain untracked.
+
+## Lesson Branch Workflow
+
+This repository is primarily used for teaching Android architecture and related topics.
+
+- Keep the `master` branch as a clean starter project (Hello World / minimal template).
+- Every lesson or architecture topic must be developed on its own dedicated branch.
+- Branch names should be descriptive, for example:
+    - `lesson/simple-mvvm-calculator`
+    - `lesson/mvi-counter`
+    - `lesson/compose-state`
+    - `lesson/room-introduction`
+- Never mix multiple lessons into the same branch unless they intentionally build upon one another.
+
+Whenever a new lesson branch is created:
+
+1. Update the root `README.md`.
+2. Add the new branch to the **Available Lessons** section.
+3. Briefly describe:
+    - The topic covered.
+    - The concepts demonstrated.
+    - Any prerequisites.
+4. Keep the branch list in `README.md` synchronized with the repository so students can easily find each lesson.
+
+The `README.md` should always reflect the current teaching roadmap.

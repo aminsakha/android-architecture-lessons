@@ -3,12 +3,12 @@ package com.example.myapplication.navigation
 import kotlinx.serialization.Serializable
 
 @Serializable
-object HomeRoute
+object HomeScreenRoute
 
 @Serializable
-object NoParamRoute
+object SimpleScreenRoute
 
 @Serializable
-data class WithParamRoute(
+data class GreetingScreenRoute(
     val name: String
 )
