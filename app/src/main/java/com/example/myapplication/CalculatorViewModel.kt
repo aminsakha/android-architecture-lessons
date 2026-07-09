@@ -1,97 +1,106 @@
 package com.example.myapplication
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-
-enum class SelectedInput {
-    A,
-    B
-}
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class CalculatorViewModel : ViewModel() {
 
-    var numberA by mutableStateOf("0")
-        private set
+    private val _uiState = MutableStateFlow(UiState())
+    val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
-    var numberB by mutableStateOf("0")
-        private set
+    private val _sideEffects = MutableSharedFlow<SideEffect>()
+    val sideEffects: SharedFlow<SideEffect> = _sideEffects.asSharedFlow()
 
-    var selectedInput by mutableStateOf(SelectedInput.A)
-        private set
-
-    var selectedOperation by mutableStateOf(CalculatorOperation.ADD)
-        private set
-
-    var result by mutableStateOf("0")
-        private set
-
-    private val _sideEffects = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val sideEffects: SharedFlow<String> = _sideEffects.asSharedFlow()
-
-    fun selectInput(input: SelectedInput) {
-        selectedInput = input
+    fun onAction(action: UiAction) {
+        when (action) {
+            is UiAction.SelectInput -> selectInput(action.input)
+            is UiAction.SelectOperation -> selectOperation(action.operation)
+            is UiAction.EnterDigit -> enterDigit(action.digit)
+            UiAction.Clear -> clear()
+            UiAction.Backspace -> backspace()
+            UiAction.Calculate -> calculate()
+        }
     }
 
-    fun selectOperation(operation: CalculatorOperation) {
-        selectedOperation = operation
+    private fun selectInput(input: SelectedInput) {
+        _uiState.update { state ->
+            state.copy(selectedInput = input)
+        }
     }
 
-    fun enterDigit(digit: String) {
-        val currentNumber = currentNumber()
-        val updatedNumber = if (currentNumber == "0") digit else currentNumber + digit
-        updateCurrentNumber(updatedNumber)
+    private fun selectOperation(operation: CalculatorOperation) {
+        _uiState.update { state ->
+            state.copy(selectedOperation = operation)
+        }
     }
 
-    fun clear() {
-        updateCurrentNumber("0")
-        result = "0"
+    private fun enterDigit(digit: String) {
+        _uiState.update { state ->
+            val currentNumber = currentNumber(state)
+            val updatedNumber = if (currentNumber == "0") digit else currentNumber + digit
+            updateCurrentNumber(state, updatedNumber)
+        }
     }
 
-    fun backspace() {
-        val currentNumber = currentNumber()
-        val updatedNumber = currentNumber.dropLast(1).ifEmpty { "0" }
-        updateCurrentNumber(updatedNumber)
+    private fun clear() {
+        _uiState.update { state ->
+            updateCurrentNumber(state, "0").copy(result = "0")
+        }
     }
 
-    fun calculate() {
-        val first = numberA.toDouble()
-        val second = numberB.toDouble()
+    private fun backspace() {
+        _uiState.update { state ->
+            val currentNumber = currentNumber(state)
+            val updatedNumber = currentNumber.dropLast(1).ifEmpty { "0" }
+            updateCurrentNumber(state, updatedNumber)
+        }
+    }
 
-        if (selectedOperation == CalculatorOperation.DIVIDE && second == 0.0) {
-            _sideEffects.tryEmit("Cannot divide by zero")
+    private fun calculate() {
+        val state = _uiState.value
+        val first = state.numberA.toDouble()
+        val second = state.numberB.toDouble()
+
+        if (state.selectedOperation == CalculatorOperation.DIVIDE && second == 0.0) {
+            viewModelScope.launch {
+                _sideEffects.emit(SideEffect.ShowToast("Cannot divide by zero"))
+            }
             return
         }
 
-        val answer = when (selectedOperation) {
+        val answer = when (state.selectedOperation) {
             CalculatorOperation.ADD -> first + second
             CalculatorOperation.SUBTRACT -> first - second
             CalculatorOperation.MULTIPLY -> first * second
             CalculatorOperation.DIVIDE -> first / second
         }
 
-        result = formatAnswer(answer)
+        _uiState.update { currentState ->
+            currentState.copy(result = formatAnswer(answer))
+        }
     }
 
-    private fun currentNumber(): String {
-        return if (selectedInput == SelectedInput.A) numberA else numberB
+    private fun currentNumber(state: UiState): String {
+        return if (state.selectedInput == SelectedInput.A) state.numberA else state.numberB
     }
 
-    private fun updateCurrentNumber(value: String) {
-        if (selectedInput == SelectedInput.A) {
-            numberA = value
+    private fun updateCurrentNumber(state: UiState, value: String): UiState {
+        return if (state.selectedInput == SelectedInput.A) {
+            state.copy(numberA = value)
         } else {
-            numberB = value
+            state.copy(numberB = value)
         }
     }
 
     private fun formatAnswer(answer: Double): String {
-        if (!answer.isFinite()) return answer.toString()
-
         val text = answer.toString()
         return if (text.endsWith(".0")) text.dropLast(2) else text
     }

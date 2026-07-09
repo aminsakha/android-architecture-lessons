@@ -22,6 +22,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -42,10 +44,15 @@ import com.example.myapplication.ui.theme.ScreenBackground
 @Composable
 fun CalculatorScreen(viewModel: CalculatorViewModel) {
     val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) {
-        viewModel.sideEffects.collect { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        viewModel.sideEffects.collect { sideEffect ->
+            when (sideEffect) {
+                is SideEffect.ShowToast -> {
+                    Toast.makeText(context, sideEffect.message, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 
@@ -61,7 +68,7 @@ fun CalculatorScreen(viewModel: CalculatorViewModel) {
                 .padding(start = 24.dp, top = 32.dp, end = 24.dp, bottom = 128.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            ResultCard(result = viewModel.result)
+            ResultCard(result = uiState.result)
 
             Spacer(modifier = Modifier.height(28.dp))
 
@@ -71,17 +78,17 @@ fun CalculatorScreen(viewModel: CalculatorViewModel) {
             ) {
                 NumberBox(
                     label = "Number  A",
-                    value = viewModel.numberA,
-                    selected = viewModel.selectedInput == SelectedInput.A,
+                    value = uiState.numberA,
+                    selected = uiState.selectedInput == SelectedInput.A,
                     modifier = Modifier.weight(1f),
-                    onClick = { viewModel.selectInput(SelectedInput.A) }
+                    onClick = { viewModel.onAction(UiAction.SelectInput(SelectedInput.A)) }
                 )
                 NumberBox(
                     label = "Number  B",
-                    value = viewModel.numberB,
-                    selected = viewModel.selectedInput == SelectedInput.B,
+                    value = uiState.numberB,
+                    selected = uiState.selectedInput == SelectedInput.B,
                     modifier = Modifier.weight(1f),
-                    onClick = { viewModel.selectInput(SelectedInput.B) }
+                    onClick = { viewModel.onAction(UiAction.SelectInput(SelectedInput.B)) }
                 )
             }
 
@@ -93,10 +100,10 @@ fun CalculatorScreen(viewModel: CalculatorViewModel) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 maxItemsInEachRow = 4
             ) {
-                OperationButton("+") { viewModel.selectOperation(CalculatorOperation.ADD) }
-                OperationButton("−") { viewModel.selectOperation(CalculatorOperation.SUBTRACT) }
-                OperationButton("×") { viewModel.selectOperation(CalculatorOperation.MULTIPLY) }
-                OperationButton("÷") { viewModel.selectOperation(CalculatorOperation.DIVIDE) }
+                OperationButton("+") { viewModel.onAction(UiAction.SelectOperation(CalculatorOperation.ADD)) }
+                OperationButton("−") { viewModel.onAction(UiAction.SelectOperation(CalculatorOperation.SUBTRACT)) }
+                OperationButton("×") { viewModel.onAction(UiAction.SelectOperation(CalculatorOperation.MULTIPLY)) }
+                OperationButton("÷") { viewModel.onAction(UiAction.SelectOperation(CalculatorOperation.DIVIDE)) }
             }
 
             Spacer(modifier = Modifier.height(34.dp))
@@ -115,9 +122,9 @@ fun CalculatorScreen(viewModel: CalculatorViewModel) {
                         isClear = key == "C",
                         onClick = {
                             when (key) {
-                                "C" -> viewModel.clear()
-                                "⌫" -> viewModel.backspace()
-                                else -> viewModel.enterDigit(key)
+                                "C" -> viewModel.onAction(UiAction.Clear)
+                                "⌫" -> viewModel.onAction(UiAction.Backspace)
+                                else -> viewModel.onAction(UiAction.EnterDigit(key))
                             }
                         }
                     )
@@ -126,7 +133,7 @@ fun CalculatorScreen(viewModel: CalculatorViewModel) {
         }
 
         Button(
-            onClick = viewModel::calculate,
+            onClick = { viewModel.onAction(UiAction.Calculate) },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)

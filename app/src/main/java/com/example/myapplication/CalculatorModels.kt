@@ -6,3 +6,8 @@ enum class CalculatorOperation {
     MULTIPLY,
     DIVIDE
 }
+
+enum class SelectedInput {
+    A,
+    B
+}
