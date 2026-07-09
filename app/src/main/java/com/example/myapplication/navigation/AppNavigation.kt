@@ -5,9 +5,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.myapplication.screen.GreetingScreen
 import com.example.myapplication.screen.HomeScreen
-import com.example.myapplication.screen.NoParamScreen
-import com.example.myapplication.screen.WithParamScreen
+import com.example.myapplication.screen.SimpleScreen
 
 @Composable
 fun AppNavigation() {
@@ -19,18 +19,18 @@ fun AppNavigation() {
     ) {
         composable<HomeScreenRoute> {
             HomeScreen(
-                onOpenNoParam = {
+                onOpenSimpleScreenClicked = {
                     navController.navigate(SimpleScreenRoute)
                 },
-                onOpenWithParam = {
+                onOpenGreetingScreenClicked = {
                     navController.navigate(GreetingScreenRoute(name = "Amin"))
                 }
             )
         }
 
         composable<SimpleScreenRoute> {
-            NoParamScreen(
-                onBack = {
+            SimpleScreen(
+                onBackClicked = {
                     navController.popBackStack()
                 }
             )
@@ -39,9 +39,9 @@ fun AppNavigation() {
         composable<GreetingScreenRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<GreetingScreenRoute>()
 
-            WithParamScreen(
+            GreetingScreen(
                 name = route.name,
-                onBack = {
+                onBackClicked = {
                     navController.popBackStack()
                 }
             )

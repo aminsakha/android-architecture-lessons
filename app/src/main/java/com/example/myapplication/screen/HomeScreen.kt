@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun HomeScreen(
-    onOpenNoParam: () -> Unit,
-    onOpenWithParam: () -> Unit
+    onOpenSimpleScreenClicked: () -> Unit,
+    onOpenGreetingScreenClicked: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -25,14 +25,14 @@ fun HomeScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Button(
-            onClick = onOpenNoParam,
+            onClick = onOpenSimpleScreenClicked,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = "Open Screen (No Param)")
         }
 
         Button(
-            onClick = onOpenWithParam,
+            onClick = onOpenGreetingScreenClicked,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = "Open Screen (With Param)")
