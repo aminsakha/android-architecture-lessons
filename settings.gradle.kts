@@ -1,5 +1,8 @@
+import org.gradle.internal.impldep.kotlinx.serialization.json.JsonNull.content
+
 pluginManagement {
     repositories {
+        maven( "https://maven.myket.ir" )
         google {
             content {
                 includeGroupByRegex("com\\.android.*")
@@ -17,6 +20,7 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        maven( "https://maven.myket.ir" )
         google()
         mavenCentral()
     }
