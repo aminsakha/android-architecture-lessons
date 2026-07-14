@@ -1,8 +1,7 @@
 package com.example.myapplication
 
 import android.app.Application
-import com.example.myapplication.core.di.AppContainer
+import dagger.hilt.android.HiltAndroidApp
 
-class MusicApplication : Application() {
-    val appContainer by lazy { AppContainer(this) }
-}
+@HiltAndroidApp
+class MusicApplication : Application()

@@ -9,8 +9,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class TrackHistoryViewModel(
+@HiltViewModel
+class TrackHistoryViewModel @Inject constructor(
     observeHistory: ObserveTrackHistoryUseCase,
     private val clearHistory: ClearTrackHistoryUseCase
 ) : ViewModel() {

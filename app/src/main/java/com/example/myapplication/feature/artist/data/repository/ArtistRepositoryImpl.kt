@@ -8,8 +8,9 @@ import com.example.myapplication.feature.artist.domain.model.ArtistSearchHistory
 import com.example.myapplication.feature.artist.domain.repository.ArtistRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-class ArtistRepositoryImpl(
+class ArtistRepositoryImpl @Inject constructor(
     private val api: ArtistApi,
     private val historyDao: ArtistHistoryDao
 ) : ArtistRepository {

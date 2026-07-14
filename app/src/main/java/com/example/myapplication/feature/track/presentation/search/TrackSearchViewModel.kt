@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 data class TrackSearchUiState(
     val artistQuery: String = "",
@@ -19,7 +21,8 @@ data class TrackSearchUiState(
     val errorMessage: String? = null
 )
 
-class TrackSearchViewModel(
+@HiltViewModel
+class TrackSearchViewModel @Inject constructor(
     private val searchTracks: SearchTracksUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TrackSearchUiState())

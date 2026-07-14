@@ -8,8 +8,9 @@ import com.example.myapplication.feature.track.domain.model.TrackSearchHistory
 import com.example.myapplication.feature.track.domain.repository.TrackRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-class TrackRepositoryImpl(
+class TrackRepositoryImpl @Inject constructor(
     private val api: TrackApi,
     private val historyDao: TrackHistoryDao
 ) : TrackRepository {
