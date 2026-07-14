@@ -4,45 +4,36 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.activity.viewModels
+import com.example.myapplication.core.di.MusicViewModelFactory
+import com.example.myapplication.feature.artist.presentation.history.ArtistHistoryViewModel
+import com.example.myapplication.feature.artist.presentation.search.ArtistSearchViewModel
+import com.example.myapplication.feature.track.presentation.history.TrackHistoryViewModel
+import com.example.myapplication.feature.track.presentation.search.TrackSearchViewModel
+import com.example.myapplication.presentation.MusicTabContainer
 import com.example.myapplication.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
+    private val viewModelFactory by lazy {
+        MusicViewModelFactory((application as MusicApplication).appContainer)
+    }
+    private val artistSearchViewModel by viewModels<ArtistSearchViewModel> { viewModelFactory }
+    private val artistHistoryViewModel by viewModels<ArtistHistoryViewModel> { viewModelFactory }
+    private val trackSearchViewModel by viewModels<TrackSearchViewModel> { viewModelFactory }
+    private val trackHistoryViewModel by viewModels<TrackHistoryViewModel> { viewModelFactory }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
         setContent {
             MyApplicationTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                MusicTabContainer(
+                    artistSearchViewModel = artistSearchViewModel,
+                    artistHistoryViewModel = artistHistoryViewModel,
+                    trackSearchViewModel = trackSearchViewModel,
+                    trackHistoryViewModel = trackHistoryViewModel
+                )
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MyApplicationTheme {
-        Greeting("Android")
     }
 }
