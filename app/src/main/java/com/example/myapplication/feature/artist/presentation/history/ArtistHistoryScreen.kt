@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,7 +18,6 @@ import com.example.myapplication.feature.artist.domain.model.ArtistSearchHistory
 @Composable
 fun ArtistHistoryScreen(
     history: List<ArtistSearchHistory>,
-    onClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -29,13 +27,6 @@ fun ArtistHistoryScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Artist search history", style = MaterialTheme.typography.headlineSmall)
-        Button(
-            onClick = onClear,
-            enabled = history.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Clear artist history")
-        }
         if (history.isEmpty()) {
             Text("No artist searches yet.")
         } else {

@@ -1,4 +1,4 @@
-package com.example.myapplication.presentation
+package com.example.myapplication
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -72,8 +72,7 @@ fun MusicTabContainer(
                 onSearch = artistSearchViewModel::search
             )
             MusicTab.ArtistHistory -> ArtistHistoryScreen(
-                history = artistHistory,
-                onClear = artistHistoryViewModel::clear
+                history = artistHistory
             )
             MusicTab.TrackSearch -> TrackSearchScreen(
                 uiState = trackSearchState,
@@ -82,8 +81,7 @@ fun MusicTabContainer(
                 onSearch = trackSearchViewModel::search
             )
             MusicTab.TrackHistory -> TrackHistoryScreen(
-                history = trackHistory,
-                onClear = trackHistoryViewModel::clear
+                history = trackHistory
             )
         }
     }

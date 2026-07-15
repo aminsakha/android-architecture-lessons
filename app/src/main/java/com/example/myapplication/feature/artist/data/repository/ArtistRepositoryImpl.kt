@@ -31,6 +31,4 @@ class ArtistRepositoryImpl @Inject constructor(
         historyDao.observeAll().map { items ->
             items.map { ArtistSearchHistory(id = it.id, query = it.query) }
         }
-
-    override suspend fun clearHistory() = historyDao.clear()
 }

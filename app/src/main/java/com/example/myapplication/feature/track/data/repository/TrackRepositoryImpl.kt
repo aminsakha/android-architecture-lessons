@@ -45,6 +45,4 @@ class TrackRepositoryImpl @Inject constructor(
                 )
             }
         }
-
-    override suspend fun clearHistory() = historyDao.clear()
 }

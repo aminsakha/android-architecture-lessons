@@ -12,7 +12,4 @@ interface ArtistHistoryDao {
 
     @Query("SELECT * FROM artist_search_history ORDER BY searchedAt DESC")
     fun observeAll(): Flow<List<ArtistHistoryEntity>>
-
-    @Query("DELETE FROM artist_search_history")
-    suspend fun clear()
 }
