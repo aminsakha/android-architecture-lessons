@@ -11,9 +11,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class ArtistSearchViewModel(
-    private val searchArtists: SearchArtistsUseCase = SearchArtistsUseCase()
+@HiltViewModel
+class ArtistSearchViewModel @Inject constructor(
+    private val searchArtists: SearchArtistsUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ArtistContract.UiState())
     val uiState: StateFlow<ArtistContract.UiState> = _uiState.asStateFlow()

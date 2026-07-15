@@ -1,7 +1,5 @@
 package com.example.myapplication.feature.track.data.repository
 
-import com.example.myapplication.core.database.MusicDatabase
-import com.example.myapplication.core.network.RetrofitProvider
 import com.example.myapplication.feature.track.data.local.TrackHistoryDao
 import com.example.myapplication.feature.track.data.local.TrackHistoryEntity
 import com.example.myapplication.feature.track.data.mapper.toDomain
@@ -11,10 +9,11 @@ import com.example.myapplication.feature.track.domain.model.TrackSearchHistory
 import com.example.myapplication.feature.track.domain.repository.TrackRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-class TrackRepositoryImpl(
-    private val api: TrackApi = RetrofitProvider.create().create(TrackApi::class.java),
-    private val historyDao: TrackHistoryDao = MusicDatabase.getInstance().trackHistoryDao()
+class TrackRepositoryImpl @Inject constructor(
+    private val api: TrackApi,
+    private val historyDao: TrackHistoryDao
 ) : TrackRepository {
     override suspend fun searchTracks(
         artistQuery: String,

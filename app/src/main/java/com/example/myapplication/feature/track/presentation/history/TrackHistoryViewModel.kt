@@ -10,9 +10,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class TrackHistoryViewModel(
-    observeHistory: ObserveTrackHistoryUseCase = ObserveTrackHistoryUseCase()
+@HiltViewModel
+class TrackHistoryViewModel @Inject constructor(
+    observeHistory: ObserveTrackHistoryUseCase
 ) : ViewModel() {
     val uiState: StateFlow<TrackHistoryContract.UiState> = observeHistory()
         .map { history -> TrackHistoryContract.UiState(history = history) }

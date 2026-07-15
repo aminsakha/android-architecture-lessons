@@ -11,9 +11,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class TrackSearchViewModel(
-    private val searchTracks: SearchTracksUseCase = SearchTracksUseCase()
+@HiltViewModel
+class TrackSearchViewModel @Inject constructor(
+    private val searchTracks: SearchTracksUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TrackContract.UiState())
     val uiState: StateFlow<TrackContract.UiState> = _uiState.asStateFlow()

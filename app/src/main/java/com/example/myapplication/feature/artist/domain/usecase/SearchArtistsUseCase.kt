@@ -1,11 +1,11 @@
 package com.example.myapplication.feature.artist.domain.usecase
 
-import com.example.myapplication.feature.artist.data.repository.ArtistRepositoryImpl
 import com.example.myapplication.feature.artist.domain.model.Artist
 import com.example.myapplication.feature.artist.domain.repository.ArtistRepository
+import javax.inject.Inject
 
-class SearchArtistsUseCase(
-    private val repository: ArtistRepository = ArtistRepositoryImpl()
+class SearchArtistsUseCase @Inject constructor(
+    private val repository: ArtistRepository
 ) {
     suspend operator fun invoke(query: String): List<Artist> {
         val cleanQuery = query.trim()

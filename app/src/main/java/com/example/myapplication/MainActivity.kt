@@ -5,13 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import com.example.myapplication.core.database.MusicDatabase
 import com.example.myapplication.feature.artist.presentation.history.ArtistHistoryViewModel
 import com.example.myapplication.feature.artist.presentation.search.ArtistSearchViewModel
 import com.example.myapplication.feature.track.presentation.history.TrackHistoryViewModel
 import com.example.myapplication.feature.track.presentation.search.TrackSearchViewModel
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val artistSearchViewModel by viewModels<ArtistSearchViewModel>()
     private val artistHistoryViewModel by viewModels<ArtistHistoryViewModel>()
@@ -20,7 +21,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        MusicDatabase.initialize(this)
         enableEdgeToEdge()
         setContent {
             MyApplicationTheme {

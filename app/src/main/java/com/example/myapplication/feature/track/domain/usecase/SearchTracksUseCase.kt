@@ -1,11 +1,11 @@
 package com.example.myapplication.feature.track.domain.usecase
 
-import com.example.myapplication.feature.track.data.repository.TrackRepositoryImpl
 import com.example.myapplication.feature.track.domain.model.Track
 import com.example.myapplication.feature.track.domain.repository.TrackRepository
+import javax.inject.Inject
 
-class SearchTracksUseCase(
-    private val repository: TrackRepository = TrackRepositoryImpl()
+class SearchTracksUseCase @Inject constructor(
+    private val repository: TrackRepository
 ) {
     suspend operator fun invoke(artistQuery: String, trackQuery: String): List<Track> {
         val cleanArtistQuery = artistQuery.trim()
