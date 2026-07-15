@@ -46,5 +46,4 @@ private class FakeTrackRepository : TrackRepository {
     }
 
     override fun observeHistory(): Flow<List<TrackSearchHistory>> = emptyFlow()
-    override suspend fun clearHistory() = Unit
 }

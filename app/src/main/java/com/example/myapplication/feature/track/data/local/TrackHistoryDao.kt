@@ -12,7 +12,4 @@ interface TrackHistoryDao {
 
     @Query("SELECT * FROM track_search_history ORDER BY searchedAt DESC")
     fun observeAll(): Flow<List<TrackHistoryEntity>>
-
-    @Query("DELETE FROM track_search_history")
-    suspend fun clear()
 }

@@ -40,5 +40,4 @@ private class FakeArtistRepository : ArtistRepository {
     }
 
     override fun observeHistory(): Flow<List<ArtistSearchHistory>> = emptyFlow()
-    override suspend fun clearHistory() = Unit
 }

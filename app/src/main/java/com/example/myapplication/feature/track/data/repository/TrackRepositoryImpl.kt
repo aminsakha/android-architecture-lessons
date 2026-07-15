@@ -1,7 +1,10 @@
 package com.example.myapplication.feature.track.data.repository
 
+import com.example.myapplication.core.database.MusicDatabase
+import com.example.myapplication.core.network.RetrofitProvider
 import com.example.myapplication.feature.track.data.local.TrackHistoryDao
 import com.example.myapplication.feature.track.data.local.TrackHistoryEntity
+import com.example.myapplication.feature.track.data.mapper.toDomain
 import com.example.myapplication.feature.track.data.remote.TrackApi
 import com.example.myapplication.feature.track.domain.model.Track
 import com.example.myapplication.feature.track.domain.model.TrackSearchHistory
@@ -10,8 +13,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class TrackRepositoryImpl(
-    private val api: TrackApi,
-    private val historyDao: TrackHistoryDao
+    private val api: TrackApi = RetrofitProvider.create().create(TrackApi::class.java),
+    private val historyDao: TrackHistoryDao = MusicDatabase.getInstance().trackHistoryDao()
 ) : TrackRepository {
     override suspend fun searchTracks(
         artistQuery: String,
@@ -23,15 +26,7 @@ class TrackRepositoryImpl(
                 trackQuery = trackQuery
             )
         )
-        return api.searchTracks(artistQuery, trackQuery).track.orEmpty().map { track ->
-            Track(
-                id = track.id.orEmpty(),
-                name = track.name.orEmpty(),
-                artistName = track.artistName.orEmpty(),
-                albumName = track.albumName.orEmpty(),
-                genre = track.genre.orEmpty()
-            )
-        }
+        return api.searchTracks(artistQuery, trackQuery).track.orEmpty().map { it.toDomain() }
     }
 
     override fun observeHistory(): Flow<List<TrackSearchHistory>> =
@@ -44,6 +39,4 @@ class TrackRepositoryImpl(
                 )
             }
         }
-
-    override suspend fun clearHistory() = historyDao.clear()
 }

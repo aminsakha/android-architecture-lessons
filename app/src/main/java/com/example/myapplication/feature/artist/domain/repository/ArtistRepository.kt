@@ -7,5 +7,4 @@ import kotlinx.coroutines.flow.Flow
 interface ArtistRepository {
     suspend fun searchArtists(query: String): List<Artist>
     fun observeHistory(): Flow<List<ArtistSearchHistory>>
-    suspend fun clearHistory()
 }

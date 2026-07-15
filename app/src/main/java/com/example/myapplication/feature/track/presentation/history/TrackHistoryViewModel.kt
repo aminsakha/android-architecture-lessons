@@ -2,22 +2,26 @@ package com.example.myapplication.feature.track.presentation.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.myapplication.feature.track.domain.model.TrackSearchHistory
-import com.example.myapplication.feature.track.domain.usecase.ClearTrackHistoryUseCase
 import com.example.myapplication.feature.track.domain.usecase.ObserveTrackHistoryUseCase
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 class TrackHistoryViewModel(
-    observeHistory: ObserveTrackHistoryUseCase,
-    private val clearHistory: ClearTrackHistoryUseCase
+    observeHistory: ObserveTrackHistoryUseCase = ObserveTrackHistoryUseCase()
 ) : ViewModel() {
-    val history: StateFlow<List<TrackSearchHistory>> = observeHistory()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val uiState: StateFlow<TrackHistoryContract.UiState> = observeHistory()
+        .map { history -> TrackHistoryContract.UiState(history = history) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = TrackHistoryContract.UiState()
+        )
 
-    fun clear() {
-        viewModelScope.launch { clearHistory() }
-    }
+    private val _sideEffect = MutableSharedFlow<TrackHistoryContract.SideEffect>()
+    val sideEffect: SharedFlow<TrackHistoryContract.SideEffect> = _sideEffect.asSharedFlow()
 }

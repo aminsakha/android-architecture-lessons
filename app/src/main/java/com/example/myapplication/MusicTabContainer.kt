@@ -1,4 +1,4 @@
-package com.example.myapplication.presentation
+package com.example.myapplication
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.myapplication.feature.artist.presentation.history.ArtistHistoryScreen
 import com.example.myapplication.feature.artist.presentation.history.ArtistHistoryViewModel
 import com.example.myapplication.feature.artist.presentation.search.ArtistSearchScreen
@@ -40,10 +39,6 @@ fun MusicTabContainer(
     trackHistoryViewModel: TrackHistoryViewModel
 ) {
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val artistSearchState by artistSearchViewModel.uiState.collectAsStateWithLifecycle()
-    val artistHistory by artistHistoryViewModel.history.collectAsStateWithLifecycle()
-    val trackSearchState by trackSearchViewModel.uiState.collectAsStateWithLifecycle()
-    val trackHistory by trackHistoryViewModel.history.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -67,23 +62,16 @@ fun MusicTabContainer(
 
         when (MusicTab.entries[selectedTabIndex]) {
             MusicTab.ArtistSearch -> ArtistSearchScreen(
-                uiState = artistSearchState,
-                onQueryChange = artistSearchViewModel::onQueryChange,
-                onSearch = artistSearchViewModel::search
+                viewModel = artistSearchViewModel
             )
             MusicTab.ArtistHistory -> ArtistHistoryScreen(
-                history = artistHistory,
-                onClear = artistHistoryViewModel::clear
+                viewModel = artistHistoryViewModel
             )
             MusicTab.TrackSearch -> TrackSearchScreen(
-                uiState = trackSearchState,
-                onArtistQueryChange = trackSearchViewModel::onArtistQueryChange,
-                onTrackQueryChange = trackSearchViewModel::onTrackQueryChange,
-                onSearch = trackSearchViewModel::search
+                viewModel = trackSearchViewModel
             )
             MusicTab.TrackHistory -> TrackHistoryScreen(
-                history = trackHistory,
-                onClear = trackHistoryViewModel::clear
+                viewModel = trackHistoryViewModel
             )
         }
     }

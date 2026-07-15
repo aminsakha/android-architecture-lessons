@@ -15,18 +15,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.myapplication.feature.artist.domain.model.Artist
+import kotlinx.coroutines.flow.collect
 
 @Composable
 fun ArtistSearchScreen(
-    uiState: ArtistSearchUiState,
-    onQueryChange: (String) -> Unit,
-    onSearch: () -> Unit,
+    viewModel: ArtistSearchViewModel,
     modifier: Modifier = Modifier
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) {
+        viewModel.sideEffect.collect { _ -> Unit }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -36,13 +43,15 @@ fun ArtistSearchScreen(
         Text("Find an artist", style = MaterialTheme.typography.headlineSmall)
         OutlinedTextField(
             value = uiState.query,
-            onValueChange = onQueryChange,
+            onValueChange = { query ->
+                viewModel.onAction(ArtistContract.UiAction.QueryChanged(query))
+            },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Artist name") },
             singleLine = true
         )
         Button(
-            onClick = onSearch,
+            onClick = { viewModel.onAction(ArtistContract.UiAction.Search) },
             enabled = !uiState.isLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -52,7 +61,7 @@ fun ArtistSearchScreen(
         when {
             uiState.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
             uiState.errorMessage != null -> Text(
-                text = uiState.errorMessage,
+                text = uiState.errorMessage.orEmpty(),
                 color = MaterialTheme.colorScheme.error
             )
             uiState.hasSearched && uiState.artists.isEmpty() -> Text("No artists found.")

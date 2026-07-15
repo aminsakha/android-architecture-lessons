@@ -2,33 +2,35 @@ package com.example.myapplication.feature.artist.presentation.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.myapplication.feature.artist.domain.model.Artist
 import com.example.myapplication.feature.artist.domain.usecase.SearchArtistsUseCase
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class ArtistSearchUiState(
-    val query: String = "",
-    val artists: List<Artist> = emptyList(),
-    val isLoading: Boolean = false,
-    val hasSearched: Boolean = false,
-    val errorMessage: String? = null
-)
-
 class ArtistSearchViewModel(
-    private val searchArtists: SearchArtistsUseCase
+    private val searchArtists: SearchArtistsUseCase = SearchArtistsUseCase()
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(ArtistSearchUiState())
-    val uiState: StateFlow<ArtistSearchUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(ArtistContract.UiState())
+    val uiState: StateFlow<ArtistContract.UiState> = _uiState.asStateFlow()
 
-    fun onQueryChange(query: String) {
-        _uiState.update { it.copy(query = query, errorMessage = null) }
+    private val _sideEffect = MutableSharedFlow<ArtistContract.SideEffect>()
+    val sideEffect: SharedFlow<ArtistContract.SideEffect> = _sideEffect.asSharedFlow()
+
+    fun onAction(action: ArtistContract.UiAction) {
+        when (action) {
+            is ArtistContract.UiAction.QueryChanged -> {
+                _uiState.update { it.copy(query = action.query, errorMessage = null) }
+            }
+            ArtistContract.UiAction.Search -> search()
+        }
     }
 
-    fun search() {
+    private fun search() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             runCatching { searchArtists(_uiState.value.query) }
