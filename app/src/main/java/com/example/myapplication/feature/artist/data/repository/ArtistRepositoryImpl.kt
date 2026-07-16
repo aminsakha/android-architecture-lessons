@@ -20,8 +20,11 @@ class ArtistRepositoryImpl @Inject constructor(
         return api.searchArtists(query).artists.orEmpty().map { it.toDomain() }
     }
 
-    override fun observeHistory(): Flow<List<ArtistSearchHistory>> =
-        historyDao.observeAll().map { items ->
-            items.map { ArtistSearchHistory(id = it.id, query = it.query) }
+    override fun observeHistory(): Flow<List<ArtistSearchHistory>> {
+        return historyDao.observeAll().map { currentDatabaseItems ->
+            currentDatabaseItems.map { databaseItem ->
+                databaseItem.toDomain()
+            }
         }
+    }
 }

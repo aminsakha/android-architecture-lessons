@@ -30,12 +30,6 @@ class TrackRepositoryImpl @Inject constructor(
 
     override fun observeHistory(): Flow<List<TrackSearchHistory>> =
         historyDao.observeAll().map { items ->
-            items.map {
-                TrackSearchHistory(
-                    id = it.id,
-                    artistQuery = it.artistQuery,
-                    trackQuery = it.trackQuery
-                )
-            }
+            items.map { it.toDomain() }
         }
 }
