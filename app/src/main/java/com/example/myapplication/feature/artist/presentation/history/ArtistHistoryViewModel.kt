@@ -11,19 +11,30 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class ArtistHistoryViewModel @Inject constructor(
     observeHistory: ObserveArtistHistoryUseCase
 ) : ViewModel() {
-    val uiState: StateFlow<ArtistHistoryContract.UiState> = observeHistory()
-        .map { history -> ArtistHistoryContract.UiState(history = history) }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = ArtistHistoryContract.UiState()
-        )
+    private val _uiState =
+        MutableStateFlow(ArtistHistoryContract.UiState())
+    val uiState: StateFlow<ArtistHistoryContract.UiState> =
+        _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            observeHistory().collect { history ->
+                _uiState.update {
+                    it.copy(history = history)
+                }
+            }
+        }
+    }
 
     private val _sideEffect = MutableSharedFlow<ArtistHistoryContract.SideEffect>()
     val sideEffect: SharedFlow<ArtistHistoryContract.SideEffect> = _sideEffect.asSharedFlow()
